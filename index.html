@@ -236,6 +236,8 @@ main { position: relative; z-index: 1; }
 </head>
 <body>
 
+<audio id="bgMusic" src="./musica.mp3" loop preload="auto"></audio>
+
 <div id="cielo" aria-hidden="true"></div>
 <div class="luna" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M70 10 A42 42 0 1 0 90 70 A34 34 0 1 1 70 10 Z" fill="#fff1bf"/></svg></div>
 <div class="const" aria-hidden="true"><svg viewBox="0 0 120 60"><polyline points="6,44 30,22 58,30 84,10 112,26" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1"/><g fill="#fff"><circle cx="6" cy="44" r="2.5"/><circle cx="30" cy="22" r="3"/><circle cx="58" cy="30" r="2.5"/><circle cx="84" cy="10" r="3.5"/><circle cx="112" cy="26" r="2.5"/></g></svg></div>
@@ -412,6 +414,7 @@ main { position: relative; z-index: 1; }
   }
 
   var sobre = document.getElementById('sobre');
+  var musica = document.getElementById('bgMusic');
   var calma = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!calma) {
     for (var p = 0; p < 12; p++) {
@@ -460,6 +463,9 @@ main { position: relative; z-index: 1; }
     if (abierto) return;
     abierto = true;
     sobre.classList.add('abierto');
+    if (musica) {
+      musica.play().catch(function () {});
+    }
     setTimeout(function () {
       escena.classList.add('fuera');
       lectura.classList.add('visible');
