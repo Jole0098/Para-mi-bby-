@@ -119,6 +119,39 @@ main { position: relative; z-index: 1; }
   width: 15px; height: 15px; background: var(--girasol-oscuro);
   clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
 }
+
+/* ---------- Marco Polaroid ---------- */
+.recuerdo {
+  margin: 2rem auto 1.6rem;
+  background: #fff;
+  padding: 12px 12px 18px;
+  border-radius: 6px;
+  box-shadow: 0 12px 28px rgba(27, 42, 92, 0.18);
+  border: 1px solid #dbe3f7;
+  max-width: 280px;
+  transform: rotate(-1.5deg);
+  text-align: center;
+  position: relative;
+}
+.recuerdo .foto-wrap {
+  overflow: hidden;
+  border-radius: 3px;
+  background: #e6edff;
+}
+.recuerdo img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+}
+.recuerdo figcaption {
+  margin-top: 12px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.15rem;
+  color: var(--azul);
+}
+
 .firma { margin-top: 2rem; }
 .firma .nombre { font-size: 2rem; font-weight: 600; color: var(--azul); font-style: italic; margin: .2rem 0 0; }
 .luna { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 4vh); right: 7vw; width: clamp(48px, 11vw, 84px); z-index: 0; pointer-events: none; filter: drop-shadow(0 0 14px rgba(255,241,191,.55)); }
@@ -345,6 +378,13 @@ main { position: relative; z-index: 1; }
 
       <p>Gracias por ser tú, Isha.</p>
 
+      <figure class="recuerdo" id="marcoFoto">
+        <div class="foto-wrap">
+          <img src="./foto1.jpg" alt="Nosotros juntos" onerror="document.getElementById('marcoFoto').style.display='none'">
+        </div>
+        <figcaption>Tú y yo ✦</figcaption>
+      </figure>
+
       <div class="firma">
         <p>Con todo mi cariño,</p>
         <p class="nombre">JJ</p>
@@ -430,7 +470,7 @@ main { position: relative; z-index: 1; }
             if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); }
           });
         }, { threshold: 0.12 });
-        var items = lectura.querySelectorAll('.carta > p, .carta > h2, .promesas li, .sep, .firma');
+        var items = lectura.querySelectorAll('.carta > p, .carta > h2, .promesas li, .sep, .recuerdo, .firma');
         for (var n = 0; n < items.length; n++) {
           var el = items[n];
           el.classList.add('rev');
