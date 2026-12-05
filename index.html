@@ -47,7 +47,17 @@ body {
 #montanas svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; display: block; }
 main { position: relative; z-index: 1; }
 
-/* ---------- Botón discreto de sonido ---------- */
+/* ---------- Reproductor oculto y botón discreto ---------- */
+#ytWrap {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0.001;
+  pointer-events: none;
+  bottom: 0;
+  left: 0;
+}
 .btn-musica {
   position: fixed;
   top: calc(env(safe-area-inset-top, 0px) + 14px);
@@ -257,7 +267,7 @@ main { position: relative; z-index: 1; }
 </head>
 <body>
 
-<video id="bgMusic" src="./musica.mp3" loop playsinline preload="auto" style="display:none;"></video>
+<div id="ytWrap" aria-hidden="true"><div id="ytPlayer"></div></div>
 <button type="button" class="btn-musica" id="btnMusica" aria-label="Controlar música">♫ Sonando</button>
 
 <div id="cielo" aria-hidden="true"></div>
@@ -419,7 +429,53 @@ main { position: relative; z-index: 1; }
   </section>
 </main>
 
+<script src="https://www.youtube.com/iframe_api"></script>
 <script>
+var ytPlayer = null;
+var ytListo = false;
+var quiereSonar = false;
+
+function onYouTubeIframeAPIReady() {
+  ytPlayer = new YT.Player('ytPlayer', {
+    height: '10',
+    width: '10',
+    videoId: 'P815_pI8b10',
+    playerVars: {
+      autoplay: 0,
+      controls: 0,
+      disablekb: 1,
+      fs: 0,
+      loop: 1,
+      playlist: 'P815_pI8b10',
+      modestbranding: 1,
+      playsinline: 1,
+      rel: 0
+    },
+    events: {
+      onReady: function () {
+        ytListo = true;
+        ytPlayer.setVolume(85);
+        if (quiereSonar) {
+          ytPlayer.playVideo();
+        }
+      },
+      onStateChange: function (e) {
+        var btn = document.getElementById('btnMusica');
+        if (!btn) return;
+        if (e.data === YT.PlayerState.PLAYING) {
+          btn.classList.add('activo');
+          btn.textContent = '♫ Sonando';
+        } else if (e.data === YT.PlayerState.PAUSED) {
+          btn.classList.add('activo');
+          btn.textContent = '♫ Activar música';
+        } else if (e.data === YT.PlayerState.ENDED) {
+          ytPlayer.playVideo();
+        }
+      }
+    }
+  });
+}
+
 (function () {
   var cielo = document.getElementById('cielo');
   for (var i = 0; i < 70; i++) {
@@ -436,7 +492,6 @@ main { position: relative; z-index: 1; }
   }
 
   var sobre = document.getElementById('sobre');
-  var musica = document.getElementById('bgMusic');
   var btnMusica = document.getElementById('btnMusica');
   var calma = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!calma) {
@@ -479,18 +534,13 @@ main { position: relative; z-index: 1; }
     for (var o = 0; o < orejitas.length; o++) orejitas[o].classList.add('oreja-c');
   }
 
-  function actualizarBoton(sonando) {
-    btnMusica.classList.add('activo');
-    btnMusica.textContent = sonando ? '♫ Sonando' : '♫ Activar música';
-  }
-
   btnMusica.addEventListener('click', function () {
-    if (!musica) return;
-    if (musica.paused) {
-      musica.play().then(function () { actualizarBoton(true); }).catch(function () {});
+    if (!ytPlayer || !ytListo) return;
+    var estado = ytPlayer.getPlayerState();
+    if (estado === YT.PlayerState.PLAYING) {
+      ytPlayer.pauseVideo();
     } else {
-      musica.pause();
-      actualizarBoton(false);
+      ytPlayer.playVideo();
     }
   });
 
@@ -501,13 +551,12 @@ main { position: relative; z-index: 1; }
   sobre.addEventListener('click', function () {
     if (abierto) return;
     abierto = true;
+    quiereSonar = true;
     sobre.classList.add('abierto');
-    if (musica) {
-      musica.play().then(function () {
-        actualizarBoton(true);
-      }).catch(function () {
-        actualizarBoton(false);
-      });
+    btnMusica.classList.add('activo');
+    btnMusica.textContent = '♫ Sonando';
+    if (ytPlayer && ytListo) {
+      ytPlayer.playVideo();
     }
     setTimeout(function () {
       escena.classList.add('fuera');
